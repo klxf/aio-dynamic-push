@@ -4,6 +4,7 @@ from .query_demo import QueryDemo
 from .query_douyin import QueryDouyin
 from .query_douyu import QueryDouyu
 from .query_huya import QueryHuya
+from .query_minecraft import QueryMinecraft
 from .query_weibo import QueryWeibo
 from .query_xhs import QueryXhs
 
@@ -14,6 +15,7 @@ _task_type_to_class = {
     "douyin": QueryDouyin,
     "douyu": QueryDouyu,
     "huya": QueryHuya,
+    "minecraft": QueryMinecraft,
     "demo": QueryDemo,
 }
 

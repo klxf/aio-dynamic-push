@@ -131,6 +131,23 @@ query_task:
     room_id_list:
       - "lpl"
       - "880201"
+  - name: 任务_minecraft
+    enable: false
+    type: minecraft
+    intervals_second: 3600
+    begin_time: "00:00"
+    end_time: "23:59"
+    target_push_name_list:
+      - 推送通道_企业微信应用
+      - 推送通道_钉钉机器人
+    enable_dynamic_check: true
+    # Cookie 未使用
+    cookie: ""
+    # 要推送的类别
+    # 新闻 News，商城 Marketplace，其他似乎不会出现在这里
+    category:
+      - News
+      - Marketplace
 
 push_channel:
   # 通道名称，唯一，可自定义不要纯数字，对应 query_task 中的 target_push_name_list
