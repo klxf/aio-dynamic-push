@@ -334,7 +334,7 @@ class QueryBilibili(QueryTask):
                     try:
                         avatar_url = item_info["face"]
                     except Exception:
-                        log.error(f"【B站-查询动态状态-{self.name}】头像获取发生错误，uid：{uid}")
+                        log.error(f"【B站-查询直播状态-{self.name}】头像获取发生错误，uid：{uid}")
 
                     if self.living_status_dict.get(uid, None) is None:
                         self.living_status_dict[uid] = live_status
