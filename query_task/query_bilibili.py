@@ -14,6 +14,7 @@ class QueryBilibili(QueryTask):
         super().__init__(config)
         self.uid_list = config.get("uid_list", [])
         self.skip_forward = config.get("skip_forward", True)
+        self.skip_live_end = config.get("skip_live_end", True)
         self.cookie = config.get("cookie", "")
         self.payload = config.get("payload", "")
         self.buvid3 = None
@@ -336,12 +337,13 @@ class QueryBilibili(QueryTask):
                     except Exception:
                         log.error(f"【B站-查询直播状态-{self.name}】头像获取发生错误，uid：{uid}")
 
-                    if self.living_status_dict.get(uid, None) is None:
+                    old_live_status = self.living_status_dict.get(uid, None)
+                    if old_live_status is None:
                         self.living_status_dict[uid] = live_status
-                        log.info(f"【B站-查询直播状态-{self.name}】【{uname}】初始化")
+                        log.info(f"【B站-查询直播状态-{self.name}】【{uname}】初始化，当前状态：{'开播' if live_status == 1 else '未开播'}")
                         continue
 
-                    if self.living_status_dict.get(uid, None) != live_status:
+                    if old_live_status != live_status:
                         self.living_status_dict[uid] = live_status
 
                         room_id = item_info["room_id"]
@@ -351,6 +353,12 @@ class QueryBilibili(QueryTask):
                         if live_status == 1:
                             log.info(f"【B站-查询直播状态-{self.name}】【{uname}】开播了，准备推送：{room_title}")
                             self.push_for_bili_live(uname, room_id, room_title, room_cover_url, avatar_url=avatar_url)
+                        elif old_live_status == 1:
+                            if self.skip_live_end:
+                                log.info(f"【B站-查询直播状态-{self.name}】【{uname}】下播了，跳过推送")
+                            else:
+                                log.info(f"【B站-查询直播状态-{self.name}】【{uname}】下播了，当前状态：{'未开播' if live_status == 0 else '轮播中'}")
+                                self.push_for_bili_live(uname, room_id, room_title, room_cover_url, avatar_url=avatar_url, live_status=live_status)
 
     @staticmethod
     def get_headers(uid):
@@ -394,7 +402,7 @@ class QueryBilibili(QueryTask):
         }
         super().push(title, content, dynamic_url, pic_url, extend_data=extend_data)
 
-    def push_for_bili_live(self, uname=None, room_id=None, room_title=None, room_cover_url=None, avatar_url=None):
+    def push_for_bili_live(self, uname=None, room_id=None, room_title=None, room_cover_url=None, avatar_url=None, live_status=1):
         """
         B站直播提醒推送
         :param uname: up主名字
@@ -402,10 +410,12 @@ class QueryBilibili(QueryTask):
         :param room_title: 直播间标题
         :param room_cover_url: 直播间封面
         :param avatar_url: 头像url
+        :param live_status: 直播状态，0为未开播，1为开播，2为轮播
         """
-        title = f"【B站】【{uname}】开播了"
+        title = f"【B站】【{uname}】{'开播' if live_status == 1 else '下播'}了"
         live_url = f"https://live.bilibili.com/{room_id}"
         extend_data = {
             'avatar_url': avatar_url,
+            'live_status': live_status,
         }
         super().push(title, room_title, live_url, room_cover_url, extend_data=extend_data)
